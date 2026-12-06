@@ -16,7 +16,6 @@ const btnHeroPlay = document.getElementById("btnHeroPlay");
 const speedSelect = document.getElementById("speedSelect");
 const btnQuickRandom = document.getElementById("btnQuickRandom");
 const btnExportCsv = document.getElementById("btnExportCsv");
-const btnSound = document.getElementById("btnSound");
 
 const kpiStep = document.getElementById("kpiStep");
 const kpiHits = document.getElementById("kpiHits");
@@ -78,7 +77,7 @@ heroDots.forEach((dot) => {
 });
 
 // Sound Effect Synthesis (Web Audio API)
-let sfxOn = true;
+const sfxOn = true;
 let audioCtx = null;
 
 function playCue(kind) {
@@ -118,12 +117,6 @@ function playCue(kind) {
     }
   } catch (_) {}
 }
-
-btnSound.addEventListener("click", () => {
-  sfxOn = !sfxOn;
-  btnSound.classList.toggle("muted", !sfxOn);
-  btnSound.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
-});
 
 // Flying Token Animation
 function spawnFlight(fromEl, toEl, label, dirClass) {
@@ -437,7 +430,6 @@ function stopAuto() {
     clearInterval(autoTimer);
     autoTimer = null;
     btnAuto.innerHTML = "&#9654; Auto-Play";
-    btnHeroPlay.innerHTML = "&#9654; Auto-Play Demo";
   }
 }
 
@@ -450,7 +442,6 @@ function toggleAuto() {
     renderAt(-1, false);
   }
   btnAuto.innerHTML = "&#9646;&#9646; Pause";
-  btnHeroPlay.innerHTML = "&#9646;&#9646; Pause Demo";
   const delay = parseInt(speedSelect.value, 10);
 
   autoTimer = setInterval(() => {

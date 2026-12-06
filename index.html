@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETIC•MFU — Most Frequently Used Visualizer | CSP108 Group 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="flightLayer" class="flight-layer"></div>
+
+  <!-- HERO SECTION -->
+  <section class="hero-band" id="top">
+    <div class="hero-orb"></div>
+
+    <div class="container">
+      <div class="brand-top">NETIC<span class="brand-dot">•</span>MFU</div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#simulator" class="nav-link active">SIMULATOR</a>
+        <a href="#algorithm" class="nav-link">HOW MFU WORKS</a>
+        <a href="#sandbox" class="nav-link">LIVE SANDBOX</a>
+        <a href="#trace" class="nav-link">TRACE MATRIX</a>
+        <a href="#group5" class="nav-link">GROUP 5</a>
+        <button type="button" id="btnSound" class="nav-sound-btn" title="Toggle Sound Effects">SFX: ON</button>
+      </nav>
+
+      <button type="button" id="heroPrev" class="hero-arrow left" aria-label="Previous Slide">&#8249;</button>
+      <button type="button" id="heroNext" class="hero-arrow right" aria-label="Next Slide">&#8250;</button>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="course-tag">CSP108 • OPERATING SYSTEM • GROUP 5</div>
+          <h1 id="heroTitle">MFU Page<br />Replacement</h1>
+          <p id="heroDesc">
+            Demand-paging visualizer dedicated to Most Frequently Used (MFU) page replacement—tracking reference counts per frame and animating highest-frequency evictions step by step.
+          </p>
+          <div class="hero-actions">
+            <a href="#simulator" class="btn-crimson">Open Simulator</a>
+            <button type="button" id="btnHeroPlay" class="btn-outline-light">&#9654; Auto-Play Demo</button>
+          </div>
+          <div class="hero-dots">
+            <button type="button" class="hero-dot active" data-slide="0" aria-label="Slide 1"></button>
+            <button type="button" class="hero-dot" data-slide="1" aria-label="Slide 2"></button>
+            <button type="button" class="hero-dot" data-slide="2" aria-label="Slide 3"></button>
+          </div>
+        </div>
+
+        <!-- Isometric Memory & Paging Illustration -->
+        <div class="hero-visual">
+          <svg viewBox="0 0 460 320" class="iso-svg" role="img" aria-label="Isometric memory frames and MFU paging diagram">
+            <defs>
+              <linearGradient id="floorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b28cc" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#1b0f78" stop-opacity="0.88" />
+              </linearGradient>
+              <linearGradient id="topCube" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7c6cff" />
+                <stop offset="100%" stop-color="#533ef0" />
+              </linearGradient>
+              <linearGradient id="leftCube" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#432fd6" />
+                <stop offset="100%" stop-color="#28189e" />
+              </linearGradient>
+              <linearGradient id="rightCube" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#2563eb" />
+              </linearGradient>
+              <linearGradient id="crimsonBlock" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff4d5a" />
+                <stop offset="100%" stop-color="#d91e2a" />
+              </linearGradient>
+            </defs>
+
+            <polygon points="230,52 405,152 230,252 55,152" fill="url(#floorGrad)" stroke="#6856ff" stroke-width="1.5" />
+            <polygon points="55,152 230,252 230,266 55,166" fill="#180d66" />
+            <polygon points="405,152 230,252 230,266 405,166" fill="#2c1bb5" />
+
+            <polyline points="115,152 175,186 230,155" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" opacity="0.8" />
+            <polyline points="230,155 290,189 345,158" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4" opacity="0.8" />
+
+            <g class="iso-float-1">
+              <polygon points="150,92 182,74 214,92 182,110" fill="url(#topCube)" />
+              <polygon points="150,92 182,110 182,146 150,128" fill="url(#leftCube)" />
+              <polygon points="214,92 182,110 182,146 214,128" fill="url(#rightCube)" />
+              <text x="182" y="128" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">F1</text>
+            </g>
+
+            <g class="iso-float-2">
+              <polygon points="222,68 256,49 290,68 256,87" fill="#ff7580" />
+              <polygon points="222,68 256,87 256,126 222,107" fill="url(#crimsonBlock)" />
+              <polygon points="290,68 256,87 256,126 290,107" fill="#9f121d" />
+              <text x="256" y="106" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">MAX</text>
+            </g>
+
+            <g class="iso-float-3">
+              <polygon points="294,104 326,86 358,104 326,122" fill="url(#topCube)" />
+              <polygon points="294,104 326,122 326,158 294,140" fill="url(#leftCube)" />
+              <polygon points="358,104 326,122 326,158 358,140" fill="url(#rightCube)" />
+              <text x="326" y="140" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">F3</text>
+            </g>
+
+            <rect x="92" y="198" width="112" height="34" rx="17" fill="#ffffff" />
+            <text x="148" y="220" text-anchor="middle" fill="#23129c" font-size="12" font-weight="700">FREQ COUNTER</text>
+
+            <rect x="256" y="198" width="114" height="34" rx="17" fill="#e62e3d" />
+            <text x="313" y="220" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">MFU EVICT</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Overlapping Floating White Control Bar -->
+      <div class="floating-search-card">
+        <div class="preset-bar">
+          <span class="preset-item" data-seq="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2" data-frames="3">
+            <span class="p-code">Classic</span> <span class="p-val">3 Frames</span>
+          </span>
+          <span class="preset-item" data-seq="1 2 3 1 2 4 5 1 2 6 3 4" data-frames="3">
+            <span class="p-code">High Eviction</span> <span class="p-val">3 Frames</span>
+          </span>
+          <span class="preset-item" data-seq="4 5 6 4 5 7 8 4 9" data-frames="3">
+            <span class="p-code">Tie-Break</span> <span class="p-val">3 Frames</span>
+          </span>
+          <span class="preset-item" data-seq="2 5 1 2 5 3 2 6 5 7 1 2" data-frames="4">
+            <span class="p-code">Quad RAM</span> <span class="p-val">4 Frames</span>
+          </span>
+          <span class="preset-item" id="btnQuickRandom">
+            <span class="p-code">Random</span> <span class="p-val">14 Pages</span>
+          </span>
+        </div>
+
+        <form id="simForm" class="search-bar-row">
+          <div class="seq-input-wrap">
+            <input
+              type="text"
+              id="refString"
+              value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2"
+              placeholder="Enter page reference string (e.g. 7 0 1 2 0 3 0 4)..."
+              aria-label="Page Reference Sequence"
+            />
+          </div>
+
+          <div class="inline-select">
+            <label for="frameCount">Frames</label>
+            <select id="frameCount">
+              <option value="2">2 Frames</option>
+              <option value="3" selected>3 Frames</option>
+              <option value="4">4 Frames</option>
+              <option value="5">5 Frames</option>
+              <option value="6">6 Frames</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-search-crimson">Simulate MFU</button>
+        </form>
+
+        <div class="seq-tools-row">
+          <span class="seq-meta" id="seqSummary">15 page references • 3 memory frames</span>
+          <div class="seq-quick-actions">
+            <button type="button" id="btnReverseSeq" class="tool-chip-btn">Reverse Order</button>
+            <button type="button" id="btnRepeatSeq" class="tool-chip-btn">Append Repeat</button>
+            <button type="button" id="btnClearSeq" class="tool-chip-btn">Clear Input</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WHITE CONTENT AREA -->
+  <main class="white-body">
+    <div class="container">
+
+      <!-- KPI Summary Strip -->
+      <section class="stats-strip" id="simulator">
+        <div class="stat-tile">
+          <div class="stat-icon blue-ic">STEP</div>
+          <div>
+            <div class="stat-num" id="kpiStep">0 / 15</div>
+            <div class="stat-lbl">Current Step</div>
+          </div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-icon green-ic">HIT</div>
+          <div>
+            <div class="stat-num" id="kpiHits">0</div>
+            <div class="stat-lbl" id="kpiHitPct">0% Hit Rate</div>
+          </div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-icon amber-ic">FAULT</div>
+          <div>
+            <div class="stat-num" id="kpiFaults">0</div>
+            <div class="stat-lbl" id="kpiFaultPct">0% Fault Rate</div>
+          </div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-icon red-ic">MFU</div>
+          <div>
+            <div class="stat-num" id="kpiEvictions">0</div>
+            <div class="stat-lbl">MFU Evictions</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Simulator Stage -->
+      <section class="panel-box">
+        <div class="panel-head">
+          <div>
+            <h2>Memory Frame &amp; Frequency Stage (MFU)</h2>
+            <p>Click any reference chip or use the step buttons to trace how MFU updates counts and evicts pages</p>
+          </div>
+
+          <div class="transport-group">
+            <button type="button" id="btnReset" class="btn-light-sm">Reset</button>
+            <button type="button" id="btnPrev" class="btn-light-sm">&#9664; Prev</button>
+            <button type="button" id="btnAuto" class="btn-navy-sm">&#9654; Auto-Play</button>
+            <button type="button" id="btnNext" class="btn-crimson-sm">Next Step &#9654;</button>
+            <select id="speedSelect" class="speed-select" aria-label="Simulation Speed">
+              <option value="1800">Slow</option>
+              <option value="1100" selected>Normal</option>
+              <option value="550">Fast</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Reference Sequence Tape -->
+        <div class="tape-box">
+          <span class="tape-label">REFERENCE STRING</span>
+          <div id="referenceTape" class="tape-list"></div>
+        </div>
+
+        <!-- Step Status Banner -->
+        <div id="statusBanner" class="status-banner neutral">
+          <span class="status-pill" id="statusPill">READY</span>
+          <p id="statusMsg">Click <strong>Next Step</strong>, <strong>Auto-Play</strong>, or any page chip above to start the MFU simulation.</p>
+        </div>
+
+        <!-- 3-Column Visual Stage -->
+        <div class="stage-3col">
+          <div class="side-box">
+            <div class="side-title">Requested Page</div>
+            <div id="reqCard" class="page-token-box neutral">
+              <span class="big-num">—</span>
+              <span class="sub-txt">Waiting</span>
+            </div>
+          </div>
+
+          <div class="center-ram-box">
+            <div class="ram-header-row">
+              <span class="side-title">Physical Memory Frames</span>
+              <div class="mini-legend">
+                <span><i class="dot g"></i>Hit</span>
+                <span><i class="dot a"></i>Load</span>
+                <span><i class="dot r"></i>Evict</span>
+                <span><span class="max-tag">MAX</span> Next MFU Victim</span>
+              </div>
+            </div>
+            <div id="framesGrid" class="frames-grid"></div>
+          </div>
+
+          <div class="side-box">
+            <div class="side-title">Evicted Page</div>
+            <div id="evictCard" class="page-token-box neutral">
+              <span class="big-num">—</span>
+              <span class="sub-txt">None</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Interactive Sandbox -->
+      <section class="panel-box" id="sandbox">
+        <div class="panel-head">
+          <div>
+            <h2>Interactive Page Injection Sandbox</h2>
+            <p>Inject page requests (0–9) one by one into memory to test MFU frequency growth and evictions</p>
+          </div>
+          <button type="button" id="btnClearSandbox" class="btn-light-sm">Clear Memory</button>
+        </div>
+
+        <div class="keypad-row" id="sandboxKeypad"></div>
+        <div id="sandboxLog" class="sandbox-log">
+          Sandbox ready: Click a page button (0–9) to test MFU frequency increments and highest-frequency evictions on the fly.
+        </div>
+      </section>
+
+      <!-- Algorithm Explanation & Group 5 Info Grid -->
+      <section class="two-col-grid" id="algorithm">
+        <div class="panel-box">
+          <h2>How MFU Replacement Works</h2>
+          <p class="sub-p">Most Frequently Used (MFU) replaces the resident page that has accumulated the highest reference count.</p>
+          <ol class="algo-steps">
+            <li><strong>Page Hit:</strong> If the requested page is already in a frame, no fault occurs and its frequency counter increases by <code>+1</code>.</li>
+            <li><strong>Empty Frame Available:</strong> On a page fault with a free frame, the page loads into that frame with frequency <code>1</code>.</li>
+            <li><strong>Frames Full (MFU Eviction):</strong> On a page fault when all frames are occupied, the page with the <strong>highest frequency</strong> is evicted and replaced by the new page (frequency <code>1</code>).</li>
+            <li><strong>Equal Frequency Handling:</strong> When multiple frames share the exact same highest frequency, the page loaded earliest (lowest load order <code>#</code>) is selected for replacement.</li>
+          </ol>
+        </div>
+
+        <div class="panel-box" id="group5">
+          <h2>CSP108 Project &amp; Group 5 Details</h2>
+          <p class="sub-p">Operating System Final Project — Page Replacement Demonstration &amp; Documentation.</p>
+          <div class="meta-list">
+            <div class="meta-row"><span>Course</span><strong>CSP108 – Operating System</strong></div>
+            <div class="meta-row"><span>Assigned Algorithm</span><strong>Group 5 • Most Frequently Used (MFU)</strong></div>
+            <div class="meta-row"><span>Tech Stack</span><strong>HTML5, CSS3, Vanilla JavaScript</strong></div>
+            <div class="meta-row"><span>Deliverables</span><strong>System • Video Walkthrough • Documentation</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Execution Matrix Table -->
+      <section class="panel-box" id="trace">
+        <div class="panel-head">
+          <div>
+            <h2>MFU Execution Trace Table</h2>
+            <p>Click any row to inspect the memory frames and frequency counts at that step</p>
+          </div>
+          <button type="button" id="btnExportCsv" class="btn-navy-sm">&#8681; Export CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr id="traceHead"></tr>
+            </thead>
+            <tbody id="traceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer-band">
+    <div class="container footer-inner">
+      <span>NETIC•MFU Visualizer • CSP108 Operating System (Group 5)</span>
+      <span>Shortcuts: <strong>Left / Right Arrow</strong> to step • <strong>Space</strong> to Auto-Play</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

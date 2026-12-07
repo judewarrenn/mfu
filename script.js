@@ -16,6 +16,7 @@ const btnHeroPlay = document.getElementById("btnHeroPlay");
 const speedSelect = document.getElementById("speedSelect");
 const btnQuickRandom = document.getElementById("btnQuickRandom");
 const btnExportCsv = document.getElementById("btnExportCsv");
+const btnSound = document.getElementById("btnSound");
 
 const kpiStep = document.getElementById("kpiStep");
 const kpiHits = document.getElementById("kpiHits");
@@ -35,11 +36,6 @@ const traceHead = document.getElementById("traceHead");
 const traceBody = document.getElementById("traceBody");
 const flightLayer = document.getElementById("flightLayer");
 
-// Sandbox Elements
-const sandboxKeypad = document.getElementById("sandboxKeypad");
-const sandboxLog = document.getElementById("sandboxLog");
-const btnClearSandbox = document.getElementById("btnClearSandbox");
-
 // Hero Carousel Elements
 const heroTitle = document.getElementById("heroTitle");
 const heroDesc = document.getElementById("heroDesc");
@@ -49,35 +45,35 @@ const heroDots = document.querySelectorAll(".hero-dot");
 
 const slides = [
   {
-    title: "MFU Page<br />Replacement",
+    title: 'MaxOut<span class="hero-sub-heading">MFU Page Replacement</span>',
     desc: "Demand-paging visualizer dedicated to Most Frequently Used (MFU) page replacement—tracking reference counts per frame and animating highest-frequency evictions step by step.",
   },
   {
-    title: "Frequency-Driven<br />Frame Eviction",
+    title: 'MaxOut<span class="hero-sub-heading">Frequency-Driven Frame Eviction</span>',
     desc: "When memory frames are full and a page fault occurs, MFU replaces the page currently holding the highest reference frequency.",
   },
   {
-    title: "Live Sandbox &amp;<br />Step Trace Matrix",
-    desc: "Step through sequences one reference at a time, inject live pages in the sandbox, or export your MFU execution table to CSV.",
+    title: 'MaxOut<span class="hero-sub-heading">Step-by-Step Trace Matrix</span>',
+    desc: "Step through sequences one reference at a time, inspect frequency counters, or export your MFU execution table to CSV.",
   },
 ];
 let slideIdx = 0;
 
 function setSlide(idx) {
   slideIdx = (idx + slides.length) % slides.length;
-  heroTitle.innerHTML = slides[slideIdx].title;
-  heroDesc.innerHTML = slides[slideIdx].desc;
+  if (heroTitle) heroTitle.innerHTML = slides[slideIdx].title;
+  if (heroDesc) heroDesc.innerHTML = slides[slideIdx].desc;
   heroDots.forEach((dot, i) => dot.classList.toggle("active", i === slideIdx));
 }
 
-heroPrev.addEventListener("click", () => setSlide(slideIdx - 1));
-heroNext.addEventListener("click", () => setSlide(slideIdx + 1));
+if (heroPrev) heroPrev.addEventListener("click", () => setSlide(slideIdx - 1));
+if (heroNext) heroNext.addEventListener("click", () => setSlide(slideIdx + 1));
 heroDots.forEach((dot) => {
   dot.addEventListener("click", () => setSlide(parseInt(dot.dataset.slide, 10)));
 });
 
 // Sound Effect Synthesis (Web Audio API)
-const sfxOn = true;
+let sfxOn = true;
 let audioCtx = null;
 
 function playCue(kind) {
@@ -118,9 +114,17 @@ function playCue(kind) {
   } catch (_) {}
 }
 
+if (btnSound) {
+  btnSound.addEventListener("click", () => {
+    sfxOn = !sfxOn;
+    btnSound.classList.toggle("muted", !sfxOn);
+    btnSound.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
+  });
+}
+
 // Flying Token Animation
 function spawnFlight(fromEl, toEl, label, dirClass) {
-  if (!fromEl || !toEl) return;
+  if (!fromEl || !toEl || !flightLayer) return;
   const r1 = fromEl.getBoundingClientRect();
   const r2 = toEl.getBoundingClientRect();
 
@@ -152,6 +156,7 @@ let autoTimer = null;
 let numFrames = 3;
 
 function parseSequence(raw) {
+  if (!raw) return [];
   return raw
     .trim()
     .split(/[\s,]+/)
@@ -159,6 +164,7 @@ function parseSequence(raw) {
 }
 
 function updateSequenceSummary() {
+  if (!seqSummary || !refInput || !frameSelect) return;
   const count = parseSequence(refInput.value).length;
   const cap = parseInt(frameSelect.value, 10) || 3;
   seqSummary.textContent = `${count} page ${count === 1 ? "reference" : "references"} • ${cap} memory ${cap === 1 ? "frame" : "frames"}`;
@@ -169,9 +175,11 @@ function getMFUVictimIndex(frames) {
   if (frames.some((f) => f === null)) return -1;
   let best = 0;
   for (let i = 1; i < frames.length; i++) {
-    if (frames[i].freq > frames[best].freq) {
-      best = i;
-    } else if (frames[i].freq === frames[best].freq && frames[i].loadedAt < frames[best].loadedAt) {
+    const higherFreq = frames[i].freq > frames[best].freq;
+    const tiedFreqEarlierLoad =
+      frames[i].freq === frames[best].freq && frames[i].loadedAt < frames[best].loadedAt;
+
+    if (higherFreq || tiedFreqEarlierLoad) {
       best = i;
     }
   }
@@ -240,69 +248,77 @@ function runMFU(pages, capacity) {
 }
 
 function buildStageDom(pages) {
-  referenceTape.innerHTML = pages
-    .map(
-      (p, i) => `
-      <div class="ref-pill" id="ref-pill-${i}" data-idx="${i}" title="Go to Step ${i + 1}">
-        <span class="num">${p}</span>
-        <span class="idx">#${i + 1}</span>
-      </div>`
-    )
-    .join("");
+  if (referenceTape) {
+    referenceTape.innerHTML = pages
+      .map(
+        (p, i) => `
+        <div class="ref-pill" id="ref-pill-${i}" data-idx="${i}" title="Go to Step ${i + 1}">
+          <span class="num">${p}</span>
+          <span class="idx">#${i + 1}</span>
+        </div>`
+      )
+      .join("");
 
-  document.querySelectorAll(".ref-pill").forEach((el) => {
-    el.addEventListener("click", () => {
-      stopAuto();
-      renderAt(parseInt(el.dataset.idx, 10), true);
+    document.querySelectorAll(".ref-pill").forEach((el) => {
+      el.addEventListener("click", () => {
+        stopAuto();
+        renderAt(parseInt(el.dataset.idx, 10), true);
+      });
     });
-  });
-
-  framesGrid.innerHTML = "";
-  for (let i = 0; i < numFrames; i++) {
-    const card = document.createElement("div");
-    card.className = "frame-card empty";
-    card.id = `frame-card-${i}`;
-    card.innerHTML = `
-      <div class="frame-top"><span>FRAME ${i + 1}</span><span></span></div>
-      <div class="frame-page">—</div>
-      <div class="freq-wrap">
-        <div class="freq-txt"><span>Freq</span><span>0</span></div>
-        <div class="freq-track"><div class="freq-fill" style="width:0%"></div></div>
-      </div>
-    `;
-    framesGrid.appendChild(card);
   }
 
-  let head = `<th>Step</th><th>Page</th>`;
-  for (let i = 0; i < numFrames; i++) head += `<th>Frame ${i + 1}</th>`;
-  head += `<th>Result</th><th>Evicted</th>`;
-  traceHead.innerHTML = head;
+  if (framesGrid) {
+    framesGrid.innerHTML = "";
+    for (let i = 0; i < numFrames; i++) {
+      const card = document.createElement("div");
+      card.className = "frame-card empty";
+      card.id = `frame-card-${i}`;
+      card.innerHTML = `
+        <div class="frame-top"><span>FRAME ${i + 1}</span><span></span></div>
+        <div class="frame-page">—</div>
+        <div class="freq-wrap">
+          <div class="freq-txt"><span>Freq</span><span>0</span></div>
+          <div class="freq-track"><div class="freq-fill" style="width:0%"></div></div>
+        </div>
+      `;
+      framesGrid.appendChild(card);
+    }
+  }
 
-  traceBody.innerHTML = steps
-    .map((s, idx) => {
-      const frameCols = s.snapshot
-        .map((c) => (c ? `<td><strong>${c.page}</strong> <span style="color:#64748b">(f:${c.freq})</span></td>` : `<td>—</td>`))
-        .join("");
-      const badgeCls = s.outcome === "HIT" ? "hit" : s.outcome === "EVICT" ? "evict" : "load";
-      const badgeLbl = s.outcome === "HIT" ? "PAGE HIT" : s.outcome === "EVICT" ? "FAULT • EVICT" : "FAULT • LOAD";
-      const evTxt = s.evicted ? `Page ${s.evicted.page} (f:${s.evicted.freq})` : "—";
+  if (traceHead) {
+    let head = `<th>Step</th><th>Page</th>`;
+    for (let i = 0; i < numFrames; i++) head += `<th>Frame ${i + 1}</th>`;
+    head += `<th>Result</th><th>Evicted</th>`;
+    traceHead.innerHTML = head;
+  }
 
-      return `<tr id="tr-${idx}" data-idx="${idx}">
-        <td>${s.step}</td>
-        <td><strong>${s.page}</strong></td>
-        ${frameCols}
-        <td><span class="badge-out ${badgeCls}">${badgeLbl}</span></td>
-        <td>${evTxt}</td>
-      </tr>`;
-    })
-    .join("");
+  if (traceBody) {
+    traceBody.innerHTML = steps
+      .map((s, idx) => {
+        const frameCols = s.snapshot
+          .map((c) => (c ? `<td><strong>${c.page}</strong> <span style="color:#64748b">(f:${c.freq})</span></td>` : `<td>—</td>`))
+          .join("");
+        const badgeCls = s.outcome === "HIT" ? "hit" : s.outcome === "EVICT" ? "evict" : "load";
+        const badgeLbl = s.outcome === "HIT" ? "PAGE HIT" : s.outcome === "EVICT" ? "FAULT • EVICT" : "FAULT • LOAD";
+        const evTxt = s.evicted ? `Page ${s.evicted.page} (f:${s.evicted.freq})` : "—";
 
-  document.querySelectorAll("#traceBody tr").forEach((tr) => {
-    tr.addEventListener("click", () => {
-      stopAuto();
-      renderAt(parseInt(tr.dataset.idx, 10), true);
+        return `<tr id="tr-${idx}" data-idx="${idx}">
+          <td>${s.step}</td>
+          <td><strong>${s.page}</strong></td>
+          ${frameCols}
+          <td><span class="badge-out ${badgeCls}">${badgeLbl}</span></td>
+          <td>${evTxt}</td>
+        </tr>`;
+      })
+      .join("");
+
+    document.querySelectorAll("#traceBody tr").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        stopAuto();
+        renderAt(parseInt(tr.dataset.idx, 10), true);
+      });
     });
-  });
+  }
 }
 
 function renderAt(idx, animate) {
@@ -325,25 +341,30 @@ function renderAt(idx, animate) {
   });
 
   if (idx < 0) {
-    kpiStep.textContent = `0 / ${total}`;
-    kpiHits.textContent = "0";
-    kpiHitPct.textContent = "0% Hit Rate";
-    kpiFaults.textContent = "0";
-    kpiFaultPct.textContent = "0% Fault Rate";
-    kpiEvictions.textContent = "0";
+    if (kpiStep) kpiStep.textContent = `0 / ${total}`;
+    if (kpiHits) kpiHits.textContent = "0";
+    if (kpiHitPct) kpiHitPct.textContent = "0% Hit Rate";
+    if (kpiFaults) kpiFaults.textContent = "0";
+    if (kpiFaultPct) kpiFaultPct.textContent = "0% Fault Rate";
+    if (kpiEvictions) kpiEvictions.textContent = "0";
 
-    statusBanner.className = "status-banner neutral";
-    statusPill.textContent = "READY";
-    statusMsg.innerHTML = `Click <strong>Next Step</strong>, <strong>Auto-Play</strong>, or any page chip above to start the MFU simulation.`;
+    if (statusBanner) statusBanner.className = "status-banner neutral";
+    if (statusPill) statusPill.textContent = "READY";
+    if (statusMsg) statusMsg.innerHTML = `Click <strong>Next Step</strong>, <strong>Auto-Play</strong>, or any page above to start the MFU simulation.`;
 
-    reqCard.className = "page-token-box neutral";
-    reqCard.innerHTML = `<span class="big-num">—</span><span class="sub-txt">Waiting</span>`;
+    if (reqCard) {
+      reqCard.className = "page-token-box neutral";
+      reqCard.innerHTML = `<span class="big-num">—</span><span class="sub-txt">Waiting</span>`;
+    }
 
-    evictCard.className = "page-token-box neutral";
-    evictCard.innerHTML = `<span class="big-num">—</span><span class="sub-txt">None</span>`;
+    if (evictCard) {
+      evictCard.className = "page-token-box neutral";
+      evictCard.innerHTML = `<span class="big-num">—</span><span class="sub-txt">None</span>`;
+    }
 
     for (let i = 0; i < numFrames; i++) {
       const card = document.getElementById(`frame-card-${i}`);
+      if (!card) continue;
       card.className = "frame-card empty";
       card.innerHTML = `
         <div class="frame-top"><span>FRAME ${i + 1}</span><span></span></div>
@@ -361,30 +382,35 @@ function renderAt(idx, animate) {
   const s = steps[idx];
   const peakFreq = Math.max(1, ...s.snapshot.map((c) => (c ? c.freq : 0)));
 
-  kpiStep.textContent = `${s.step} / ${total}`;
-  kpiHits.textContent = s.hits;
-  kpiHitPct.textContent = `${Math.round((s.hits / s.step) * 100)}% Hit Rate`;
-  kpiFaults.textContent = s.faults;
-  kpiFaultPct.textContent = `${Math.round((s.faults / s.step) * 100)}% Fault Rate`;
-  kpiEvictions.textContent = s.evictions;
+  if (kpiStep) kpiStep.textContent = `${s.step} / ${total}`;
+  if (kpiHits) kpiHits.textContent = s.hits;
+  if (kpiHitPct) kpiHitPct.textContent = `${Math.round((s.hits / s.step) * 100)}% Hit Rate`;
+  if (kpiFaults) kpiFaults.textContent = s.faults;
+  if (kpiFaultPct) kpiFaultPct.textContent = `${Math.round((s.faults / s.step) * 100)}% Fault Rate`;
+  if (kpiEvictions) kpiEvictions.textContent = s.evictions;
 
-  statusBanner.className = `status-banner ${s.outcome.toLowerCase()}`;
-  statusPill.textContent = s.outcome === "HIT" ? "PAGE HIT" : s.outcome === "EVICT" ? "MFU EVICTION" : "PAGE FAULT";
-  statusMsg.innerHTML = s.text;
+  if (statusBanner) statusBanner.className = `status-banner ${s.outcome.toLowerCase()}`;
+  if (statusPill) statusPill.textContent = s.outcome === "HIT" ? "PAGE HIT" : s.outcome === "EVICT" ? "MFU EVICTION" : "PAGE FAULT";
+  if (statusMsg) statusMsg.innerHTML = s.text;
 
-  reqCard.className = "page-token-box req-active";
-  reqCard.innerHTML = `<span class="big-num">${s.page}</span><span class="sub-txt">Step ${s.step}</span>`;
+  if (reqCard) {
+    reqCard.className = "page-token-box req-active";
+    reqCard.innerHTML = `<span class="big-num">${s.page}</span><span class="sub-txt">Step ${s.step}</span>`;
+  }
 
-  if (s.evicted) {
-    evictCard.className = "page-token-box evict-active";
-    evictCard.innerHTML = `<span class="big-num">${s.evicted.page}</span><span class="sub-txt">Freq: ${s.evicted.freq}</span>`;
-  } else {
-    evictCard.className = "page-token-box neutral";
-    evictCard.innerHTML = `<span class="big-num">—</span><span class="sub-txt">None</span>`;
+  if (evictCard) {
+    if (s.evicted) {
+      evictCard.className = "page-token-box evict-active";
+      evictCard.innerHTML = `<span class="big-num">${s.evicted.page}</span><span class="sub-txt">Freq: ${s.evicted.freq}</span>`;
+    } else {
+      evictCard.className = "page-token-box neutral";
+      evictCard.innerHTML = `<span class="big-num">—</span><span class="sub-txt">None</span>`;
+    }
   }
 
   s.snapshot.forEach((cell, fIdx) => {
     const card = document.getElementById(`frame-card-${fIdx}`);
+    if (!card) return;
     card.className = cell ? "frame-card" : "frame-card empty";
     void card.offsetWidth;
 
@@ -421,15 +447,16 @@ function renderAt(idx, animate) {
 }
 
 function syncButtons() {
-  btnPrev.disabled = currentStep < 0;
-  btnNext.disabled = currentStep >= steps.length - 1;
+  if (btnPrev) btnPrev.disabled = currentStep < 0;
+  if (btnNext) btnNext.disabled = currentStep >= steps.length - 1;
 }
 
 function stopAuto() {
   if (autoTimer) {
     clearInterval(autoTimer);
     autoTimer = null;
-    btnAuto.innerHTML = "&#9654; Auto-Play";
+    if (btnAuto) btnAuto.innerHTML = "&#9654; Auto-Play";
+    if (btnHeroPlay) btnHeroPlay.innerHTML = "&#9654; Auto-Play Demo";
   }
 }
 
@@ -441,8 +468,9 @@ function toggleAuto() {
   if (currentStep >= steps.length - 1) {
     renderAt(-1, false);
   }
-  btnAuto.innerHTML = "&#9646;&#9646; Pause";
-  const delay = parseInt(speedSelect.value, 10);
+  if (btnAuto) btnAuto.innerHTML = "&#9646;&#9646; Pause";
+  if (btnHeroPlay) btnHeroPlay.innerHTML = "&#9646;&#9646; Pause Demo";
+  const delay = speedSelect ? parseInt(speedSelect.value, 10) : 1100;
 
   autoTimer = setInterval(() => {
     if (currentStep < steps.length - 1) {
@@ -456,19 +484,19 @@ function toggleAuto() {
 function initSimulation() {
   stopAuto();
   updateSequenceSummary();
-  const pages = parseSequence(refInput.value);
-  numFrames = parseInt(frameSelect.value, 10) || 3;
+  const pages = refInput ? parseSequence(refInput.value) : [];
+  numFrames = frameSelect ? parseInt(frameSelect.value, 10) || 3 : 3;
 
   if (!pages.length) {
     steps = [];
-    referenceTape.innerHTML = "";
-    framesGrid.innerHTML = "";
-    traceHead.innerHTML = "";
-    traceBody.innerHTML = "";
-    kpiStep.textContent = "0 / 0";
-    statusBanner.className = "status-banner neutral";
-    statusPill.textContent = "EMPTY";
-    statusMsg.innerHTML = "Enter at least one page reference above and click <strong>Simulate MFU</strong>.";
+    if (referenceTape) referenceTape.innerHTML = "";
+    if (framesGrid) framesGrid.innerHTML = "";
+    if (traceHead) traceHead.innerHTML = "";
+    if (traceBody) traceBody.innerHTML = "";
+    if (kpiStep) kpiStep.textContent = "0 / 0";
+    if (statusBanner) statusBanner.className = "status-banner neutral";
+    if (statusPill) statusPill.textContent = "EMPTY";
+    if (statusMsg) statusMsg.innerHTML = "Enter at least one page reference above and click <strong>Simulate MFU</strong>.";
     syncButtons();
     return;
   }
@@ -478,165 +506,114 @@ function initSimulation() {
   renderAt(-1, false);
 }
 
-// Live Sandbox Mode (MFU Only)
-let sandboxFrames = [];
-let sandboxTick = 0;
+// Sequence Helper Tools
+if (refInput) refInput.addEventListener("input", updateSequenceSummary);
 
-function resetSandbox() {
-  const cap = parseInt(frameSelect.value, 10) || 3;
-  sandboxFrames = Array(cap).fill(null);
-  sandboxTick = 0;
-  sandboxLog.innerHTML = `Sandbox cleared (${cap} frames ready). Click any page button (0–9) to inject a page.`;
-}
-
-function injectSandboxPage(page) {
-  const cap = parseInt(frameSelect.value, 10) || 3;
-  if (sandboxFrames.length !== cap) {
-    sandboxFrames = Array(cap).fill(null);
-  }
-  sandboxTick++;
-
-  const hitIdx = sandboxFrames.findIndex((f) => f && f.page === page);
-  if (hitIdx !== -1) {
-    sandboxFrames[hitIdx].freq += 1;
-    playCue("HIT");
-    sandboxLog.innerHTML = `<strong>Sandbox Hit:</strong> Page <strong>${page}</strong> in Frame ${hitIdx + 1} → Frequency is now <strong>${sandboxFrames[hitIdx].freq}</strong>.`;
-  } else {
-    const emptyIdx = sandboxFrames.findIndex((f) => f === null);
-    if (emptyIdx !== -1) {
-      sandboxFrames[emptyIdx] = { page, freq: 1, loadedAt: sandboxTick, loadOrder: sandboxTick };
-      playCue("LOAD");
-      sandboxLog.innerHTML = `<strong>Sandbox Fault (Load):</strong> Page <strong>${page}</strong> placed in Frame ${emptyIdx + 1} with Freq <strong>1</strong>.`;
-    } else {
-      const vicIdx = getMFUVictimIndex(sandboxFrames);
-      const vic = sandboxFrames[vicIdx];
-      sandboxFrames[vicIdx] = { page, freq: 1, loadedAt: sandboxTick, loadOrder: sandboxTick };
-      playCue("EVICT");
-      sandboxLog.innerHTML = `<strong>Sandbox Fault (MFU Evict):</strong> Evicted Page <strong>${vic.page}</strong> (Freq: <strong>${vic.freq}</strong>) from Frame ${vicIdx + 1} and loaded Page <strong>${page}</strong>.`;
-    }
-  }
-
-  const peak = Math.max(1, ...sandboxFrames.map((c) => (c ? c.freq : 0)));
-  const nextVic = getMFUVictimIndex(sandboxFrames);
-  sandboxFrames.forEach((cell, fIdx) => {
-    const card = document.getElementById(`frame-card-${fIdx}`);
-    if (!card) return;
-    card.className = cell ? "frame-card" : "frame-card empty";
-    if (fIdx === nextVic) card.classList.add("is-max");
-    const pct = cell ? Math.min(100, Math.round((cell.freq / Math.max(4, peak)) * 100)) : 0;
-    card.innerHTML = `
-      <div class="frame-top"><span>F${fIdx + 1}${cell ? ` • #${cell.loadOrder}` : ""}</span>${fIdx === nextVic ? `<span class="max-badge">MAX</span>` : `<span></span>`}</div>
-      <div class="frame-page">${cell ? cell.page : "—"}</div>
-      <div class="freq-wrap">
-        <div class="freq-txt"><span>Freq</span><span>${cell ? cell.freq : 0}</span></div>
-        <div class="freq-track"><div class="freq-fill" style="width:${pct}%"></div></div>
-      </div>
-    `;
+if (btnReverseSeq) {
+  btnReverseSeq.addEventListener("click", () => {
+    const pages = parseSequence(refInput.value);
+    if (!pages.length) return;
+    refInput.value = pages.reverse().join(" ");
+    initSimulation();
   });
 }
 
-for (let d = 0; d <= 9; d++) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "key-btn";
-  b.textContent = String(d);
-  b.addEventListener("click", () => injectSandboxPage(String(d)));
-  sandboxKeypad.appendChild(b);
+if (btnRepeatSeq) {
+  btnRepeatSeq.addEventListener("click", () => {
+    const pages = parseSequence(refInput.value);
+    if (!pages.length) return;
+    const sample = pages.slice(0, Math.min(4, pages.length));
+    refInput.value = [...pages, ...sample].join(" ");
+    initSimulation();
+  });
 }
 
-btnClearSandbox.addEventListener("click", resetSandbox);
-
-// Sequence Helper Tools
-refInput.addEventListener("input", updateSequenceSummary);
-
-btnReverseSeq.addEventListener("click", () => {
-  const pages = parseSequence(refInput.value);
-  if (!pages.length) return;
-  refInput.value = pages.reverse().join(" ");
-  initSimulation();
-  resetSandbox();
-});
-
-btnRepeatSeq.addEventListener("click", () => {
-  const pages = parseSequence(refInput.value);
-  if (!pages.length) return;
-  const sample = pages.slice(0, Math.min(4, pages.length));
-  refInput.value = [...pages, ...sample].join(" ");
-  initSimulation();
-  resetSandbox();
-});
-
-btnClearSeq.addEventListener("click", () => {
-  refInput.value = "";
-  initSimulation();
-  resetSandbox();
-});
+if (btnClearSeq) {
+  btnClearSeq.addEventListener("click", () => {
+    refInput.value = "";
+    initSimulation();
+  });
+}
 
 // Presets, Form & Controls
-simForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  initSimulation();
-  resetSandbox();
-});
+if (simForm) {
+  simForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    initSimulation();
+    const targetStage = framesGrid || document.getElementById("simulator");
+    if (targetStage) {
+      targetStage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+}
 
-frameSelect.addEventListener("change", () => {
-  initSimulation();
-  resetSandbox();
-});
+if (frameSelect) {
+  frameSelect.addEventListener("change", () => {
+    initSimulation();
+  });
+}
 
 document.querySelectorAll(".preset-item[data-seq]").forEach((item) => {
   item.addEventListener("click", () => {
-    refInput.value = item.dataset.seq;
-    frameSelect.value = item.dataset.frames;
+    if (refInput) refInput.value = item.dataset.seq;
+    if (frameSelect && item.dataset.frames) frameSelect.value = item.dataset.frames;
     initSimulation();
-    resetSandbox();
   });
 });
 
-btnQuickRandom.addEventListener("click", () => {
-  const seq = Array.from({ length: 14 }, () => Math.floor(Math.random() * 6));
-  refInput.value = seq.join(" ");
-  initSimulation();
-  resetSandbox();
-});
+if (btnQuickRandom) {
+  btnQuickRandom.addEventListener("click", () => {
+    const seq = Array.from({ length: 14 }, () => Math.floor(Math.random() * 6));
+    if (refInput) refInput.value = seq.join(" ");
+    initSimulation();
+  });
+}
 
-btnReset.addEventListener("click", () => {
-  stopAuto();
-  renderAt(-1, false);
-});
+if (btnReset) {
+  btnReset.addEventListener("click", () => {
+    stopAuto();
+    renderAt(-1, false);
+  });
+}
 
-btnPrev.addEventListener("click", () => {
-  stopAuto();
-  if (currentStep >= 0) renderAt(currentStep - 1, false);
-});
+if (btnPrev) {
+  btnPrev.addEventListener("click", () => {
+    stopAuto();
+    if (currentStep >= 0) renderAt(currentStep - 1, false);
+  });
+}
 
-btnNext.addEventListener("click", () => {
-  stopAuto();
-  if (currentStep < steps.length - 1) renderAt(currentStep + 1, true);
-});
+if (btnNext) {
+  btnNext.addEventListener("click", () => {
+    stopAuto();
+    if (currentStep < steps.length - 1) renderAt(currentStep + 1, true);
+  });
+}
 
-btnAuto.addEventListener("click", toggleAuto);
-btnHeroPlay.addEventListener("click", toggleAuto);
+if (btnAuto) btnAuto.addEventListener("click", toggleAuto);
+if (btnHeroPlay) btnHeroPlay.addEventListener("click", toggleAuto);
 
-btnExportCsv.addEventListener("click", () => {
-  if (!steps.length) return;
-  const cols = ["Step", "Page", ...Array.from({ length: numFrames }, (_, i) => `Frame ${i + 1}`), "Result", "Evicted"];
-  const lines = steps.map((s) => [
-    s.step,
-    s.page,
-    ...s.snapshot.map((c) => (c ? `${c.page} (f:${c.freq})` : "-")),
-    s.outcome,
-    s.evicted ? `Page ${s.evicted.page} (f:${s.evicted.freq})` : "-",
-  ]);
-  const csv = [cols, ...lines].map((r) => r.join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "NETIC_MFU_Group5_Trace.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-});
+if (btnExportCsv) {
+  btnExportCsv.addEventListener("click", () => {
+    if (!steps.length) return;
+    const cols = ["Step", "Page", ...Array.from({ length: numFrames }, (_, i) => `Frame ${i + 1}`), "Result", "Evicted"];
+    const lines = steps.map((s) => [
+      s.step,
+      s.page,
+      ...s.snapshot.map((c) => (c ? `${c.page} (f:${c.freq})` : "-")),
+      s.outcome,
+      s.evicted ? `Page ${s.evicted.page} (f:${s.evicted.freq})` : "-",
+    ]);
+    const csv = [cols, ...lines].map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "MaxOut_MFU_Group5_Trace.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
 
 // Keyboard Shortcuts
 document.addEventListener("keydown", (e) => {
@@ -657,4 +634,3 @@ document.addEventListener("keydown", (e) => {
 
 // Initialize on Load
 initSimulation();
-resetSandbox();

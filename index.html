@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NETIC•MFU — Most Frequently Used Visualizer | CSP108 Group 5</title>
+  <title>MaxOut | MFU — Most Frequently Used Visualizer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,7 +24,7 @@
       <div class="hero-grid">
         <div class="hero-copy">
           <div class="course-tag">CSP108 • OPERATING SYSTEM • GROUP 5</div>
-          <h1 id="heroTitle">MFU Page<br />Replacement</h1>
+          <h1 id="heroTitle">MaxOut<span class="hero-sub-heading">MFU Page Replacement</span></h1>
           <p id="heroDesc">
             Demand-paging visualizer dedicated to Most Frequently Used (MFU) page replacement—tracking reference counts per frame and animating highest-frequency evictions step by step.
           </p>
@@ -126,8 +126,8 @@
             <input
               type="text"
               id="refString"
-              value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2"
-              placeholder="Enter page reference string (e.g. 7 0 1 2 0 3 0 4)..."
+              value="A B C D E D A E C B D C E A B D"
+              placeholder="Enter page reference string (e.g. A B C D E D A E)..."
               aria-label="Page Reference Sequence"
             />
           </div>
@@ -147,7 +147,7 @@
         </form>
 
         <div class="seq-tools-row">
-          <span class="seq-meta" id="seqSummary">15 page references • 3 memory frames</span>
+          <span class="seq-meta" id="seqSummary">16 page references • 3 memory frames</span>
           <div class="seq-quick-actions">
             <button type="button" id="btnReverseSeq" class="tool-chip-btn">Reverse Order</button>
             <button type="button" id="btnRepeatSeq" class="tool-chip-btn">Append Repeat</button>
@@ -167,7 +167,7 @@
         <div class="stat-tile">
           <div class="stat-icon blue-ic">STEP</div>
           <div>
-            <div class="stat-num" id="kpiStep">0 / 15</div>
+            <div class="stat-num" id="kpiStep">0 / 16</div>
             <div class="stat-lbl">Current Step</div>
           </div>
         </div>
@@ -199,7 +199,7 @@
         <div class="panel-head">
           <div>
             <h2>Memory Frame &amp; Frequency Stage (MFU)</h2>
-            <p>Click any reference chip or use the step buttons to trace how MFU updates counts and evicts pages</p>
+            <p>Click any reference page or use the step buttons to trace how MFU updates counts and evicts pages</p>
           </div>
 
           <div class="transport-group">
@@ -224,7 +224,7 @@
         <!-- Step Status Banner -->
         <div id="statusBanner" class="status-banner neutral">
           <span class="status-pill" id="statusPill">READY</span>
-          <p id="statusMsg">Click <strong>Next Step</strong>, <strong>Auto-Play</strong>, or any page chip above to start the MFU simulation.</p>
+          <p id="statusMsg">Click <strong>Next Step</strong>, <strong>Auto-Play</strong>, or any page above to start the MFU simulation.</p>
         </div>
 
         <!-- 3-Column Visual Stage -->
@@ -260,34 +260,16 @@
         </div>
       </section>
 
-      <!-- Live Interactive Sandbox -->
-      <section class="panel-box" id="sandbox">
-        <div class="panel-head">
-          <div>
-            <h2>Interactive Page Injection Sandbox</h2>
-            <p>Inject page requests (0–9) one by one into memory to test MFU frequency growth and evictions</p>
-          </div>
-          <button type="button" id="btnClearSandbox" class="btn-light-sm">Clear Memory</button>
-        </div>
-
-        <div class="keypad-row" id="sandboxKeypad"></div>
-        <div id="sandboxLog" class="sandbox-log">
-          Sandbox ready: Click a page button (0–9) to test MFU frequency increments and highest-frequency evictions on the fly.
-        </div>
-      </section>
-
-      <!-- Algorithm Explanation & Group 5 Info Grid -->
-      <section class="two-col-grid" id="algorithm">
-        <div class="panel-box">
-          <h2>How MFU Replacement Works</h2>
-          <p class="sub-p">Most Frequently Used (MFU) replaces the resident page that has accumulated the highest reference count.</p>
-          <ol class="algo-steps">
-            <li><strong>Page Hit:</strong> If the requested page is already in a frame, no fault occurs and its frequency counter increases by <code>+1</code>.</li>
-            <li><strong>Empty Frame Available:</strong> On a page fault with a free frame, the page loads into that frame with frequency <code>1</code>.</li>
-            <li><strong>Frames Full (MFU Eviction):</strong> On a page fault when all frames are occupied, the page with the <strong>highest frequency</strong> is evicted and replaced by the new page (frequency <code>1</code>).</li>
-            <li><strong>Equal Frequency Handling:</strong> When multiple frames share the exact same highest frequency, the page loaded earliest (lowest load order <code>#</code>) is selected for replacement.</li>
-          </ol>
-        </div>
+      <!-- Algorithm Explanation -->
+      <section class="panel-box" id="algorithm">
+        <h2>How MFU Replacement Works</h2>
+        <p class="sub-p">Most Frequently Used (MFU) replaces the resident page that has accumulated the highest reference count.</p>
+        <ol class="algo-steps">
+          <li><strong>Page Hit:</strong> If the requested page is already in a frame, no fault occurs and its frequency counter increases by <code>+1</code>.</li>
+          <li><strong>Empty Frame Available:</strong> On a page fault with a free frame, the page loads into that frame with frequency <code>1</code>.</li>
+          <li><strong>Frames Full (MFU Eviction):</strong> On a page fault when all frames are occupied, the page with the <strong>highest frequency</strong> is evicted and replaced by the new page (frequency <code>1</code>).</li>
+          <li><strong>Equal Frequency Handling:</strong> When multiple frames share the exact same highest frequency, the page loaded earliest (lowest load order <code>#</code>) is selected for replacement.</li>
+        </ol>
       </section>
 
       <!-- Step-by-Step Execution Matrix Table -->
@@ -315,7 +297,7 @@
 
   <footer class="footer-band">
     <div class="container footer-inner">
-      <span>NETIC•MFU Visualizer • CSP108 Operating System (Group 5)</span>
+      <span>MaxOut • MFU Visualizer • CSP108 Operating System (Group 5)</span>
       <span>Shortcuts: <strong>Left / Right Arrow</strong> to step • <strong>Space</strong> to Auto-Play</span>
     </div>
   </footer>
